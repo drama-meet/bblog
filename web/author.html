@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f0e9">
+  <title>拾页 · 作者主页</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; }
+    button { font: inherit; cursor: pointer; }
+    .page { width: min(860px, 100%); margin: 0 auto; padding: 28px 20px 60px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #344a3c; font-family: Georgia, "Noto Serif SC", serif; font-size: 20px; }
+    .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid #819283; font-size: 17px; }
+    .top-links { display: flex; gap: 8px; }
+    .top-links a { padding: 8px 12px; border: 1px solid #d9d5cb; border-radius: 5px; color: #56594f; background: #fbfaf7; font-size: 13px; text-decoration: none; }
+    .top-links a:hover { border-color: #b9b8aa; color: #354337; }
+    .profile { display: flex; align-items: center; gap: 22px; margin: 48px 0 42px; padding: 28px; border: 1px solid #ded9cf; border-radius: 7px; background: #fbfaf7; }
+    .avatar { width: 92px; height: 92px; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; border-radius: 8px; color: #465446; background: #e9e9df; font-family: Georgia, serif; font-size: 34px; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .eyebrow { margin: 0 0 8px; color: #858579; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(26px, 5vw, 36px); font-weight: 500; }
+    .signature { margin: 9px 0 0; color: #696a60; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
+    .section-heading { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+    .section-heading h2 { margin: 0; font-size: 17px; font-weight: 600; }
+    .section-heading span { color: #858579; font-size: 12px; }
+    .feed { display: grid; gap: 12px; }
+    .post { padding: 21px 23px; border: 1px solid #ded9cf; border-radius: 7px; background: #fbfaf7; }
+    .post h3 { margin: 0 0 8px; font-family: Georgia, "Noto Serif SC", serif; font-size: 21px; font-weight: 500; }
+    .excerpt { margin: 0; color: #696a60; font-size: 14px; line-height: 1.75; white-space: pre-wrap; }
+    .post-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; padding-top: 13px; border-top: 1px solid #e8e4da; color: #858579; font-size: 12px; }
+    .read-button, .close-button { min-height: 34px; padding: 0 11px; border: 1px solid #d9d5cb; border-radius: 5px; color: #56594f; background: #fbfaf7; font-size: 12px; }
+    .read-button:hover, .close-button:hover { border-color: #b9b8aa; color: #354337; }
+    .message, .empty { color: #77776f; font-size: 13px; line-height: 1.7; }
+    .empty { padding: 42px 18px; border: 1px dashed #d2cec3; border-radius: 7px; background: #f8f6f1; text-align: center; }
+    .dialog { width: min(720px, calc(100% - 32px)); max-height: calc(100vh - 40px); padding: 24px; overflow: auto; border: 1px solid #ded9cf; border-radius: 8px; color: #292923; background: #fbfaf7; }
+    .dialog::backdrop { background: rgba(31, 36, 31, .55); }
+    .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .dialog h2 { margin: 0; font-family: Georgia, "Noto Serif SC", serif; font-size: 25px; font-weight: 500; }
+    .dialog-meta { margin: 8px 0 0; color: #858579; font-size: 12px; }
+    .content { margin-top: 24px; color: #44463f; font-size: 15px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 560px) {
+      .page { padding: 20px 14px 40px; }
+      .profile { align-items: flex-start; gap: 15px; margin: 34px 0 32px; padding: 19px; }
+      .avatar { width: 68px; height: 68px; font-size: 27px; }
+      .post { padding: 17px; }
+      .post h3 { font-size: 19px; }
+      .dialog { padding: 20px; }
+    }
+  </style>
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">页</span><span>拾页</span></div>
+      <nav class="top-links" aria-label="页面导航">
+        <a href="/plaza">文章广场</a>
+        <a id="manage-link" href="/">登录</a>
+      </nav>
+    </header>
+
+    <section class="profile" aria-labelledby="author-name">
+      <div class="avatar" id="avatar" aria-hidden="true">页</div>
+      <div>
+        <p class="eyebrow">AUTHOR</p>
+        <h1 id="author-name">作者主页</h1>
+        <p class="signature" id="signature"></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="posts-title">
+      <div class="section-heading">
+        <h2 id="posts-title">公开文章</h2>
+        <span id="post-count"></span>
+      </div>
+      <p class="message" id="message" role="status" aria-live="polite">正在加载作者主页…</p>
+      <div class="feed" id="feed"></div>
+    </section>
+  </main>
+
+  <dialog class="dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <header class="dialog-head">
+      <div>
+        <h2 id="dialog-title"></h2>
+        <p class="dialog-meta" id="dialog-meta"></p>
+      </div>
+      <button class="close-button" id="close-dialog" type="button">关闭</button>
+    </header>
+    <div class="content" id="content"></div>
+  </dialog>
+
+  <script>
+    (() => {
+      const feed = document.querySelector("#feed");
+      const message = document.querySelector("#message");
+      const dialog = document.querySelector("#article-dialog");
+      const authorID = window.location.pathname.split("/").pop();
+      const token = localStorage.getItem("blog_token");
+
+      if (token) {
+        const manageLink = document.querySelector("#manage-link");
+        manageLink.href = "/dashboard";
+        manageLink.textContent = "文章管理";
+      }
+
+      function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function formatDate(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "时间未知";
+        return new Intl.DateTimeFormat("zh-CN", {
+          year: "numeric", month: "short", day: "numeric"
+        }).format(date);
+      }
+
+      function showEmpty(text) {
+        feed.replaceChildren(element("div", "empty", text));
+      }
+
+      function renderPosts(posts) {
+        feed.replaceChildren();
+        document.querySelector("#post-count").textContent = `${posts.length} 篇`;
+        if (posts.length === 0) {
+          showEmpty("作者还没有公开发布文章。");
+          return;
+        }
+
+        for (const post of posts) {
+          const card = element("article", "post");
+          card.append(element("h3", "", post.title));
+          if (post.excerpt) card.append(element("p", "excerpt", post.excerpt));
+          const footer = element("div", "post-footer");
+          footer.append(element("span", "", `${formatDate(post.created_at)} · ${post.like_count} 赞`));
+          const readButton = element("button", "read-button", "阅读全文");
+          readButton.type = "button";
+          readButton.addEventListener("click", () => {
+            document.querySelector("#dialog-title").textContent = post.title;
+            document.querySelector("#dialog-meta").textContent =
+              `${formatDate(post.created_at)} · ${post.like_count} 赞`;
+            document.querySelector("#content").textContent = post.content;
+            dialog.showModal();
+          });
+          footer.append(readButton);
+          card.append(footer);
+          feed.append(card);
+        }
+      }
+
+      async function loadAuthor() {
+        if (!/^[0-9]+$/.test(authorID)) {
+          message.textContent = "作者地址无效。";
+          return;
+        }
+        try {
+          const response = await fetch(`/authors/${encodeURIComponent(authorID)}`);
+          const result = await response.json().catch(() => null);
+          if (!response.ok) throw new Error(result?.error || "获取作者主页失败。");
+          if (!result?.profile || !Array.isArray(result.posts)) {
+            throw new Error("作者主页数据格式异常。");
+          }
+          const profile = result.profile;
+          document.title = `拾页 · ${profile.username}的主页`;
+          document.querySelector("#author-name").textContent = profile.username || "作者";
+          document.querySelector("#signature").textContent = profile.signature || "这位作者还没有填写个性签名。";
+          const avatar = document.querySelector("#avatar");
+          avatar.textContent = (profile.username || "页").slice(0, 1);
+          const image = element("img");
+          image.src = typeof profile.avatar_url === "string" && profile.avatar_url.startsWith("/picture/")
+            ? profile.avatar_url : "/picture/default-avatar.svg";
+          image.alt = "";
+          image.addEventListener("load", () => avatar.replaceChildren(image));
+          message.textContent = "";
+          renderPosts(result.posts);
+        } catch (error) {
+          message.textContent = error instanceof Error ? error.message : "网络异常，请稍后重试。";
+          showEmpty("暂时无法显示作者文章。");
+        }
+      }
+
+      document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
+      loadAuthor();
+    })();
+  </script>
+</body>
+</html>

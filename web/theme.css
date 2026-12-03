@@ -1,0 +1,13 @@
+:root {
+  color: #292923;
+  background: #f3f0e9;
+}
+
+body { background: #f3f0e9; }
+.brand-mark { border-radius: 5px; }
+.primary, .submit { border-radius: 5px; background: #465446; }
+.primary:hover, .submit:hover { background: #364338; }
+input:focus, textarea:focus, .search:focus, .field:focus, .editor select:focus {
+  border-color: #647261;
+  box-shadow: 0 0 0 2px rgba(70, 84, 70, .12);
+}

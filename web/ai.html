@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 对话 - 拾页</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f3f0e9; color: #292923; }
+    button, textarea { font: inherit; }
+    .page { min-height: 100vh; display: grid; grid-template-rows: 64px minmax(0, 1fr); }
+    .topbar { height: 64px; display:flex; align-items:center; justify-content:space-between; padding:0 28px; border-bottom:1px solid #ddd8cd; background:#fbfaf7; }
+    .brand { display:flex; align-items:center; gap:9px; font-size:18px; font-weight:700; }
+    .brand-mark { width:32px; height:32px; display:grid; place-items:center; border-radius:5px; color:#eef1eb; background:#465446; font-family:Georgia,serif; }
+    .top-links { display:flex; gap:8px; }
+    .top-links a { padding:8px 12px; border:1px solid #d9d5cb; border-radius:5px; color:#56594f; background:#fff; font-size:13px; text-decoration:none; }
+    .new-chat { height:35px; padding:0 12px; border:1px solid #465446; border-radius:5px; color:#fff; background:#465446; cursor:pointer; font-size:13px; }
+    .new-chat:hover { background:#364338; }
+    .chat-layout { min-height:0; display:grid; place-items:center; padding:18px 28px 28px; }
+    .chat { width:min(960px, 100%); min-height:calc(100vh - 110px); display:grid; grid-template-rows:minmax(260px,1fr) auto auto; overflow:hidden; border:1px solid #ded9cf; border-radius:8px; background:#fbfaf7; }
+    .messages { overflow-y:auto; padding:24px; }
+    .message { max-width:82%; margin:0 0 14px; padding:12px 14px; border-radius:8px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .message.user { margin-left:auto; color:#fff; background:#465446; }
+    .message.assistant { border:1px solid #e2dfd5; background:#fff; }
+    .message.error { border:1px solid #e2bcb4; color:#9c4e3e; background:#fff7f5; }
+    .empty { height:100%; display:grid; place-items:center; color:#858b83; text-align:center; }
+    .composer { display:grid; grid-template-columns:minmax(0,1fr) 90px; gap:10px; padding:14px; border-top:1px solid #e5e1d7; background:#f8f6f1; }
+    .composer textarea { min-height:48px; max-height:120px; resize:none; padding:12px 13px; border:1px solid #d9d5cb; border-radius:6px; outline:none; color:#292923; background:#fff; line-height:1.5; }
+    .composer textarea:focus { border-color:#647261; box-shadow:0 0 0 2px rgba(70,84,70,.12); }
+    .send { border:0; border-radius:6px; color:#fff; background:#465446; cursor:pointer; }
+    .send:disabled { cursor:not-allowed; opacity:.55; }
+    .status { min-height:20px; padding:0 14px 10px; color:#9c4e3e; font-size:12px; background:#f8f6f1; }
+    @media (max-width:760px) {
+      .topbar { padding:0 16px; }
+      .top-links a:nth-child(n+2) { display:none; }
+      .chat-layout { padding:10px; }
+      .chat { min-height:calc(100vh - 84px); }
+      .messages { padding:16px; }
+      .message { max-width:88%; }
+    }
+  </style>
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">AI</span><span>拾页助手</span></div>
+      <nav class="top-links" aria-label="页面导航">
+        <button class="new-chat" id="clear-chat" type="button">开启新一轮对话</button>
+        <a href="/plaza">文章广场</a>
+        <a href="/dashboard">文章管理</a>
+      </nav>
+    </header>
+
+    <section class="chat-layout">
+      <section class="chat" aria-label="AI 聊天">
+        <div class="messages" id="messages">
+          <div class="empty" id="empty">有什么可以帮你？</div>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <form class="composer" id="composer">
+          <textarea id="input" maxlength="4000" rows="2" placeholder="输入消息，Enter 发送，Shift+Enter 换行" aria-label="消息"></textarea>
+          <button class="send" id="send" type="submit">发送</button>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const messagesElement = document.querySelector("#messages");
+    const emptyElement = document.querySelector("#empty");
+    const composer = document.querySelector("#composer");
+    const input = document.querySelector("#input");
+    const sendButton = document.querySelector("#send");
+    const statusElement = document.querySelector("#status");
+
+    let messages = [];
+
+    function addMessage(role, content, kind = "") {
+      const element = document.createElement("div");
+      element.className = `message ${kind || role}`;
+      element.textContent = content;
+      messagesElement.append(element);
+      messagesElement.scrollTop = messagesElement.scrollHeight;
+    }
+
+    function render() {
+      messagesElement.replaceChildren();
+      if (messages.length === 0) {
+        messagesElement.append(emptyElement);
+      } else {
+        messages.forEach(message => addMessage(message.role, message.content));
+      }
+    }
+
+    async function sendMessage(event) {
+      event.preventDefault();
+      const content = input.value.trim();
+      if (!content || sendButton.disabled) return;
+
+      input.value = "";
+      statusElement.textContent = "";
+      if (emptyElement.isConnected) emptyElement.remove();
+
+      messages.push({ role: "user", content });
+      addMessage("user", content);
+
+      sendButton.disabled = true;
+      input.disabled = true;
+      statusElement.textContent = "正在思考...";
+
+      const context = [
+        { role: "system", content: "你是拾页的友好中文助手，请回答简洁、准确。" },
+        ...messages.slice(-20)
+      ];
+
+      try {
+        const response = await fetch("/ai/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: context })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "AI 服务暂时不可用");
+
+        const answer = String(result.answer || "").trim();
+        if (!answer) throw new Error("模型没有返回回答");
+        messages.push({ role: "assistant", content: answer });
+        addMessage("assistant", answer);
+      } catch (error) {
+        statusElement.textContent = error.message;
+        addMessage("assistant", error.message, "error");
+      } finally {
+        sendButton.disabled = false;
+        input.disabled = false;
+        input.focus();
+        if (!statusElement.textContent || statusElement.textContent === "正在思考...") {
+          statusElement.textContent = "";
+        }
+      }
+    }
+
+    composer.addEventListener("submit", sendMessage);
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        composer.requestSubmit();
+      }
+    });
+    document.querySelector("#clear-chat").addEventListener("click", () => {
+      if (messages.length > 0 && !window.confirm("确定开启新一轮对话，并清空当前上下文吗？")) return;
+      messages = [];
+      render();
+      statusElement.textContent = "";
+      input.focus();
+    });
+
+    render();
+  </script>
+</body>
+</html>

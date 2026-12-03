@@ -1,0 +1,16 @@
+database:
+    dsn: "root:password@tcp(127.0.0.1:3306)/blog?charset=utf8mb4&parseTime=True&loc=Local"
+
+server:
+    port: 80
+
+#认证/授权
+auth:
+    jwt_server: "a-place-for-you-to-write-your-blog"
+    token_total_hour: 24
+
+#大模型配置
+llm:
+  model : "GLM-4-Flash"
+  url : "https://open.bigmodel.cn/api/paas/v4/chat/completions"
+  timeout: 60

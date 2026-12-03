@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>拾页 · 个人主页</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #242923;
+      background: #f5f4f0;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 18px;
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(205, 220, 199, .5), transparent 34%),
+        #f5f4f0;
+    }
+
+    button, input, textarea { font: inherit; }
+    .page { width: min(760px, 100%); margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #344a3c;
+      font-family: Georgia, "Noto Serif SC", serif;
+      font-size: 20px;
+      letter-spacing: .04em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #819283;
+      border-radius: 50%;
+      font-family: Georgia, serif;
+      font-size: 17px;
+    }
+
+    .back {
+      padding: 8px 12px;
+      border: 1px solid #dfe3dc;
+      border-radius: 7px;
+      color: #5d675e;
+      background: #fff;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .back:hover { border-color: #9bab9d; color: #344a3c; }
+
+    h1 {
+      margin: 0 0 8px;
+      font-family: Georgia, "Noto Serif SC", serif;
+      font-size: 32px;
+      font-weight: 500;
+    }
+
+    .subtitle { margin: 0 0 24px; color: #828880; font-size: 14px; }
+
+    .card {
+      margin-bottom: 16px;
+      padding: 24px;
+      border: 1px solid #e7e8e2;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(39, 49, 39, .04);
+    }
+
+    .identity { display: flex; align-items: center; gap: 16px; }
+
+    .avatar {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #3d5946;
+      background: #eaf0e8;
+      font-family: Georgia, serif;
+      font-size: 23px;
+    }
+
+    .avatar-link { display: block; flex: 0 0 auto; border-radius: 8px; }
+    .avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+    .avatar[hidden] { display: none; }
+    .identity-actions { display: grid; justify-items: start; gap: 7px; margin-top: 10px; }
+    .avatar-upload {
+      padding: 6px 9px;
+      border: 1px solid #dfe3dc;
+      border-radius: 5px;
+      color: #56594f;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .avatar-upload:hover { border-color: #9bab9d; color: #344a3c; }
+    .avatar-help, .section-message { min-height: 16px; margin: 0; color: #858b83; font-size: 12px; }
+    .section-message.error { color: #9c4e3e; }
+    .section-message.success { color: #4b684d; }
+
+    .username { margin: 0 0 5px; font-size: 17px; font-weight: 600; }
+    .uid { margin: 0; color: #8a9088; font-size: 12px; }
+
+    .card h2 { margin: 0 0 7px; font-size: 17px; font-weight: 600; }
+    .card-copy { margin: 0 0 20px; color: #858b83; font-size: 13px; line-height: 1.6; }
+    .profile-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+    .profile-tab {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid #dfe3dc;
+      border-radius: 7px;
+      color: #5d675e;
+      background: #fff;
+      cursor: pointer;
+    }
+    .profile-tab:hover { border-color: #9bab9d; color: #344a3c; }
+    .profile-tab[aria-selected="true"] {
+      border-color: #465446;
+      color: #fff;
+      background: #465446;
+    }
+    .profile-panel[hidden] { display: none; }
+    form { display: grid; gap: 15px; }
+
+    label { display: block; margin-bottom: 7px; color: #4a534a; font-size: 13px; font-weight: 600; }
+
+    input, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #dfe3dc;
+      border-radius: 7px;
+      outline: none;
+      color: #242923;
+      background: #fff;
+    }
+    textarea { min-height: 96px; resize: vertical; line-height: 1.65; }
+
+    input::placeholder, textarea::placeholder { color: #a4aaa2; }
+
+    input:focus, textarea:focus {
+      border-color: #63806b;
+      box-shadow: 0 0 0 3px rgba(99, 128, 107, .13);
+    }
+
+    .submit {
+      min-height: 43px;
+      margin-top: 3px;
+      border: 0;
+      border-radius: 8px;
+      color: #fff;
+      background: #3d5946;
+      font-weight: 600;
+    }
+
+    .submit:hover { background: #304938; }
+    .submit:disabled { cursor: wait; opacity: .7; }
+    .message { min-height: 20px; margin: 0; color: #a4473d; font-size: 13px; }
+    .message.success { color: #3d704d; }
+
+    @media (max-width: 520px) {
+      body { padding: 22px 14px; }
+      .topbar { margin-bottom: 28px; }
+      h1 { font-size: 28px; }
+      .card { padding: 19px; }
+      .profile-tabs { width: 100%; }
+      .profile-tab { flex: 1; padding: 0 8px; }
+    }
+
+    .back {
+      border-color: #d9d5cb;
+      border-radius: 5px;
+      color: #56594f;
+      background: #fbfaf7;
+    }
+    .back:hover { border-color: #b9b8aa; color: #354337; }
+    .subtitle, .card-copy { color: #77776f; }
+    .card {
+      border-color: #ded9cf;
+      border-radius: 7px;
+      background: #fbfaf7;
+      box-shadow: none;
+    }
+    .avatar { border-radius: 8px; color: #465446; background: #e9e9df; }
+    input { border-color: #d9d5cb; border-radius: 5px; background: #fbfaf7; }
+    textarea { border-color: #d9d5cb; border-radius: 5px; background: #fbfaf7; }
+    .message { color: #9c4e3e; }
+    .message.success { color: #4b684d; }
+  </style>
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">页</span><span>拾页</span></div>
+      <nav style="display:flex;gap:8px">
+        <a class="back" href="/ai">AI 对话</a>
+        <a class="back" href="/dashboard">返回文章管理</a>
+      </nav>
+    </header>
+
+    <h1>个人主页</h1>
+    <p class="subtitle">管理公开主页、个人资料与登录密码。</p>
+
+    <section class="card identity" aria-label="账户信息">
+      <a class="avatar-link" id="public-profile-link" href="#" aria-label="查看公开主页">
+        <span class="avatar" id="avatar-fallback" aria-hidden="true">页</span>
+        <img class="avatar" id="avatar-image" alt="" hidden>
+      </a>
+      <div>
+        <p class="username" id="username">作者</p>
+        <p class="uid">用户 UID：<span id="uid"></span></p>
+        <div class="identity-actions">
+          <label class="avatar-upload" for="avatar-file">更换头像</label>
+          <input id="avatar-file" type="file" accept="image/png,image/jpeg" hidden>
+          <p class="avatar-help" id="avatar-message" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="profile-tabs" aria-label="个人主页设置">
+      <button class="profile-tab" type="button" data-panel="profile" aria-selected="true">公开资料</button>
+      <button class="profile-tab" type="button" data-panel="password" aria-selected="false">修改密码</button>
+    </nav>
+
+    <section class="card profile-panel" id="profile-panel" aria-labelledby="signature-title">
+      <h2 id="signature-title">公开资料</h2>
+      <p class="card-copy">个性签名会显示在你的公开作者主页。</p>
+      <form id="profile-form">
+        <div>
+          <label for="signature">个性签名</label>
+          <textarea id="signature" name="signature" maxlength="300"
+                    placeholder="写一句话介绍自己（最多 300 字）"></textarea>
+        </div>
+        <p class="section-message" id="profile-message" role="status" aria-live="polite"></p>
+        <button class="submit" id="save-profile" type="submit">保存公开资料</button>
+      </form>
+    </section>
+
+    <section class="card profile-panel" id="password-panel" aria-labelledby="password-title" hidden>
+      <h2 id="password-title">修改密码</h2>
+      <p class="card-copy">设置新密码后，下次请使用新密码登录。</p>
+      <form id="password-form">
+        <div>
+          <label for="new-password">新密码</label>
+          <input id="new-password" name="password" type="password" autocomplete="new-password"
+                 maxlength="72" placeholder="请输入新密码" required>
+        </div>
+        <div>
+          <label for="confirm-password">确认新密码</label>
+          <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password"
+                 maxlength="72" placeholder="请再次输入新密码" required>
+        </div>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+        <button class="submit" id="submit" type="submit">保存新密码</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const message = document.querySelector("#message");
+      if (window.location.protocol === "file:") {
+        message.textContent = "请通过后端地址访问页面，不要直接打开 HTML 文件。";
+        return;
+      }
+
+      const token = localStorage.getItem("blog_token");
+      const userId = localStorage.getItem("blog_uid");
+      const username = localStorage.getItem("blog_username");
+      if (!token || !userId) {
+        window.location.replace("/");
+        return;
+      }
+
+      document.querySelector("#username").textContent = username || "作者";
+      document.querySelector("#uid").textContent = userId;
+      document.querySelector("#public-profile-link").href = `/author/${encodeURIComponent(userId)}`;
+      const avatarFallback = document.querySelector("#avatar-fallback");
+      const avatarImage = document.querySelector("#avatar-image");
+      avatarFallback.textContent = (username || "页").slice(0, 1);
+
+      function showError(element, error, fallback) {
+        element.textContent = error instanceof Error ? error.message : fallback;
+        element.classList.remove("success");
+        element.classList.add("error");
+      }
+
+      function clearMessage(element) {
+        element.textContent = "";
+        element.classList.remove("error", "success");
+      }
+
+      const tabs = [...document.querySelectorAll(".profile-tab")];
+      const profilePanel = document.querySelector("#profile-panel");
+      const passwordPanel = document.querySelector("#password-panel");
+      for (const tab of tabs) {
+        tab.addEventListener("click", () => {
+          const showPassword = tab.dataset.panel === "password";
+          for (const item of tabs) {
+            item.setAttribute("aria-selected", String(item === tab));
+          }
+          profilePanel.hidden = showPassword;
+          passwordPanel.hidden = !showPassword;
+        });
+      }
+
+      function expireLogin() {
+        localStorage.removeItem("blog_token");
+        localStorage.removeItem("blog_uid");
+        localStorage.removeItem("blog_username");
+        window.location.replace("/");
+      }
+
+      function setAvatar(url) {
+        if (!url) {
+          url = "/picture/default-avatar.svg";
+        }
+        avatarImage.onload = () => {
+          avatarImage.hidden = false;
+          avatarFallback.hidden = true;
+        };
+        avatarImage.onerror = () => {
+          avatarImage.hidden = true;
+          avatarFallback.hidden = false;
+        };
+        avatarImage.src = url;
+      }
+
+      async function loadProfile() {
+        try {
+          const response = await fetch("/users/profile", {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const result = await response.json().catch(() => ({}));
+          if (response.status === 401) {
+            expireLogin();
+            return;
+          }
+          if (!response.ok) throw new Error(result.error || "获取个人资料失败。");
+          document.querySelector("#username").textContent = result.username || username || "作者";
+          document.querySelector("#signature").value = result.signature || "";
+          setAvatar(result.avatar_url);
+        } catch (error) {
+          showError(document.querySelector("#profile-message"), error, "获取个人资料失败。");
+        }
+      }
+
+      document.querySelector("#avatar-file").addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        const avatarMessage = document.querySelector("#avatar-message");
+        clearMessage(avatarMessage);
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+          showError(avatarMessage, new Error("头像不能超过 5 MB。"));
+          event.target.value = "";
+          return;
+        }
+
+        avatarMessage.textContent = "正在上传…";
+        const formData = new FormData();
+        formData.append("avatar", file);
+        try {
+          const response = await fetch("/users/avatar", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: formData
+          });
+          const result = await response.json().catch(() => ({}));
+          if (response.status === 401) {
+            expireLogin();
+            return;
+          }
+          if (!response.ok) throw new Error(result.error || "上传头像失败。");
+          setAvatar(`${result.avatar_url}?v=${Date.now()}`);
+          avatarMessage.textContent = "头像已更新。";
+          avatarMessage.classList.add("success");
+        } catch (error) {
+          showError(avatarMessage, error, "上传头像失败。");
+        } finally {
+          event.target.value = "";
+        }
+      });
+
+      document.querySelector("#profile-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const profileMessage = document.querySelector("#profile-message");
+        const saveButton = document.querySelector("#save-profile");
+        clearMessage(profileMessage);
+        saveButton.disabled = true;
+        try {
+          const response = await fetch("/users/profile", {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ signature: document.querySelector("#signature").value })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (response.status === 401) {
+            expireLogin();
+            return;
+          }
+          if (!response.ok) throw new Error(result.error || "保存公开资料失败。");
+          profileMessage.textContent = "公开资料已保存。";
+          profileMessage.classList.add("success");
+        } catch (error) {
+          showError(profileMessage, error, "保存公开资料失败。");
+        } finally {
+          saveButton.disabled = false;
+        }
+      });
+
+      loadProfile();
+
+      document.querySelector("#password-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const passwordInput = document.querySelector("#new-password");
+        const confirmInput = document.querySelector("#confirm-password");
+        const submitButton = document.querySelector("#submit");
+        message.textContent = "";
+        message.classList.remove("success");
+
+        if (passwordInput.value !== confirmInput.value) {
+          message.textContent = "两次输入的密码不一致。";
+          confirmInput.focus();
+          return;
+        }
+
+        submitButton.disabled = true;
+        try {
+          const response = await fetch("/users/password", {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ password: passwordInput.value })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            if (response.status === 401) {
+              localStorage.removeItem("blog_token");
+              localStorage.removeItem("blog_uid");
+              localStorage.removeItem("blog_username");
+              window.location.replace("/");
+            }
+            throw new Error(result.error || "修改密码失败，请稍后重试。");
+          }
+
+          passwordInput.value = "";
+          confirmInput.value = "";
+          localStorage.removeItem("blog_token");
+          localStorage.removeItem("blog_uid");
+          localStorage.removeItem("blog_username");
+          window.location.replace("/");
+        } catch (error) {
+          message.textContent = error instanceof Error ? error.message : "网络异常，请稍后重试。";
+        } finally {
+          if (localStorage.getItem("blog_token") === token) {
+            submitButton.disabled = false;
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

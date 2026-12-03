@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>拾页 · 登录</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #242923;
+      background: #f5f4f0;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(205, 220, 199, .55), transparent 34%),
+        radial-gradient(ellipse at 90% 92%, rgba(236, 215, 187, .5), transparent 32%),
+        #f5f4f0;
+    }
+
+    .layout {
+      width: min(940px, 100%);
+      min-height: 570px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      border: 1px solid rgba(44, 54, 43, .08);
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(39, 49, 39, .1);
+    }
+
+    .intro {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 42px;
+      color: #f8f8f3;
+      background: #344a3c;
+    }
+
+    .intro::after {
+      position: absolute;
+      right: -120px;
+      bottom: -180px;
+      width: 430px;
+      height: 430px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 35px rgba(255, 255, 255, .035), 0 0 0 75px rgba(255, 255, 255, .025);
+      content: "";
+    }
+
+    .brand {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: Georgia, "Noto Serif SC", serif;
+      font-size: 20px;
+      letter-spacing: .04em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .58);
+      border-radius: 50%;
+      font-family: Georgia, serif;
+      font-size: 17px;
+    }
+
+    .intro-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 360px;
+      padding-bottom: 30px;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: #c5d2c2;
+      font-size: 12px;
+      letter-spacing: .18em;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Noto Serif SC", serif;
+      font-size: clamp(36px, 5vw, 54px);
+      font-weight: 400;
+      letter-spacing: .04em;
+      line-height: 1.25;
+    }
+
+    .intro-copy p:last-child {
+      max-width: 290px;
+      margin: 18px 0 0;
+      color: #d3dbd1;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .intro-foot {
+      position: relative;
+      z-index: 1;
+      color: #c5d2c2;
+      font-size: 12px;
+      letter-spacing: .08em;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 56px clamp(28px, 6vw, 68px);
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-family: Georgia, "Noto Serif SC", serif;
+      font-size: 30px;
+      font-weight: 500;
+    }
+
+    .subtitle {
+      margin: 10px 0 28px;
+      color: #7d827c;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 26px;
+      padding: 5px;
+      border-radius: 10px;
+      background: #f2f3ef;
+    }
+
+    .tab {
+      min-height: 40px;
+      border: 0;
+      border-radius: 7px;
+      color: #747a72;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .tab[aria-selected="true"] {
+      color: #2f4537;
+      background: #fff;
+      box-shadow: 0 1px 5px rgba(35, 45, 35, .1);
+    }
+
+    form { display: grid; gap: 17px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #424941;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      height: 46px;
+      padding: 0 13px;
+      border: 1px solid #dfe3dc;
+      border-radius: 8px;
+      outline: none;
+      color: #242923;
+      background: #fff;
+      font: inherit;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input::placeholder { color: #a4aaa2; }
+
+    input:focus {
+      border-color: #63806b;
+      box-shadow: 0 0 0 3px rgba(99, 128, 107, .13);
+    }
+
+    .submit {
+      min-height: 46px;
+      margin-top: 5px;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: #3d5946;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+
+    .submit:hover { background: #304938; }
+    .submit:active { transform: translateY(1px); }
+    .submit:disabled { cursor: wait; opacity: .7; }
+
+    .message {
+      min-height: 22px;
+      margin: 16px 0 0;
+      color: #a4473d;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .message.success { color: #3d704d; }
+
+    .fine-print {
+      margin: 18px 0 0;
+      color: #959b93;
+      font-size: 11px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    @media (max-width: 680px) {
+      body { padding: 18px 14px; }
+      .layout { min-height: 0; grid-template-columns: 1fr; border-radius: 18px; }
+      .intro { min-height: 210px; padding: 24px 26px; }
+      .intro-copy { padding: 22px 0 0; }
+      .intro-copy h1 { font-size: 34px; }
+      .intro-copy p:last-child, .intro-foot { display: none; }
+      .panel { padding: 32px 26px 30px; }
+    }
+
+    .layout {
+      border-color: #ded9cf;
+      border-radius: 12px;
+      box-shadow: 0 14px 42px rgba(39, 39, 32, .08);
+    }
+    .intro { background: #29362e; }
+    .intro::after { display: none; }
+    .eyebrow { color: #c4c8b9; }
+    .panel h2 { color: #292923; }
+    .tabs { border-radius: 6px; background: #efede7; }
+    .tab[aria-selected="true"] { color: #354337; box-shadow: 0 1px 3px rgba(35, 38, 31, .08); }
+    input { border-color: #d9d5cb; border-radius: 5px; }
+    .message { color: #9c4e3e; }
+    .message.success { color: #4b684d; }
+  </style>
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+  <main class="layout">
+    <section class="intro" aria-label="拾页介绍">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">页</span><span>拾页</span></div>
+      <div class="intro-copy">
+        <p class="eyebrow">YOUR WORDS, YOUR SPACE</p>
+        <h1>写下值得<br>留下的故事。</h1>
+        <p>一个安静的角落，收藏每一次思考与分享。</p>
+      </div>
+      <div class="intro-foot">记录 · 分享 · 生长</div>
+    </section>
+
+    <section class="panel" aria-labelledby="form-title">
+      <h2 id="form-title">欢迎回来</h2>
+      <p class="subtitle" id="form-subtitle">登录后继续你的文字旅程。</p>
+
+      <div class="tabs" role="tablist" aria-label="账户操作">
+        <button class="tab" id="login-tab" type="button" role="tab" aria-selected="true">登录</button>
+        <button class="tab" id="register-tab" type="button" role="tab" aria-selected="false">注册</button>
+      </div>
+
+      <form id="user-form">
+        <div>
+          <label for="username">用户名</label>
+          <input id="username" name="username" type="text" autocomplete="username"
+                 placeholder="请输入用户名" maxlength="32" required>
+        </div>
+        <div>
+          <label for="password">密码</label>
+          <input id="password" name="password" type="password" autocomplete="current-password"
+                 placeholder="请输入密码" maxlength="72" required>
+        </div>
+        <button class="submit" id="submit-button" type="submit">登录</button>
+      </form>
+
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+      <p class="fine-print">用文字连接彼此，让灵感在这里发生。</p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const form = document.querySelector("#user-form");
+      const usernameInput = document.querySelector("#username");
+      const passwordInput = document.querySelector("#password");
+      const submitButton = document.querySelector("#submit-button");
+      const message = document.querySelector("#message");
+      const title = document.querySelector("#form-title");
+      const subtitle = document.querySelector("#form-subtitle");
+      const loginTab = document.querySelector("#login-tab");
+      const registerTab = document.querySelector("#register-tab");
+      let mode = "login";
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        const isLogin = mode === "login";
+        loginTab.setAttribute("aria-selected", String(isLogin));
+        registerTab.setAttribute("aria-selected", String(!isLogin));
+        title.textContent = isLogin ? "欢迎回来" : "创建账户";
+        subtitle.textContent = isLogin ? "登录后继续你的文字旅程。" : "加入拾页，开始记录你的故事。";
+        submitButton.textContent = isLogin ? "登录" : "创建账户";
+        passwordInput.autocomplete = isLogin ? "current-password" : "new-password";
+        message.textContent = "";
+        message.classList.remove("success");
+      }
+
+      loginTab.addEventListener("click", () => setMode("login"));
+      registerTab.addEventListener("click", () => setMode("register"));
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (window.location.protocol === "file:") {
+          message.textContent = "请通过后端地址访问页面，例如 http://127.0.0.1:80/，不要直接打开 HTML 文件。";
+          return;
+        }
+        message.textContent = "";
+        message.classList.remove("success");
+        submitButton.disabled = true;
+        submitButton.textContent = mode === "login" ? "正在登录…" : "正在创建…";
+
+        try {
+          const response = await fetch(mode === "login" ? "/users/login" : "/users", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: usernameInput.value.trim(),
+              password: passwordInput.value
+            })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(result.error || "请求失败，请稍后重试。");
+          }
+
+          if (mode === "register") {
+            passwordInput.value = "";
+            setMode("login");
+            message.textContent = "注册成功，请使用新账户登录。";
+            message.classList.add("success");
+            passwordInput.focus();
+            return;
+          }
+
+          if (!result.token) {
+            throw new Error("登录成功，但服务端没有返回令牌。");
+          }
+          localStorage.setItem("blog_token", result.token);
+          localStorage.setItem("blog_username", result.username || usernameInput.value.trim());
+          localStorage.setItem("blog_uid", String(result.uid));
+          window.location.replace("/dashboard");
+        } catch (error) {
+          message.textContent = error instanceof Error ? error.message : "网络异常，请稍后重试。";
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = mode === "login" ? "登录" : "创建账户";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

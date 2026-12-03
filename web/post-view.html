@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>查看文章 - 拾页</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #292923; background: #f3f0e9; }
+    .topbar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; border-bottom: 1px solid #ddd8cd; background: #fbfaf7; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+    .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 5px; color: #eef1eb; background: #465446; }
+    .top-actions { display: flex; gap: 8px; }
+    .top-actions a, .top-actions button { min-height: 36px; padding: 8px 12px; border: 1px solid #d9d5cb; border-radius: 5px; color: #56594f; background: #fff; text-decoration: none; cursor: pointer; }
+    .page { width: min(800px, calc(100% - 32px)); margin: 28px auto 60px; }
+    article { padding: 42px 48px; border: 1px solid #ded9cf; border-radius: 8px; background: #fbfaf7; }
+    h1 { margin: 0 0 12px; line-height: 1.35; }
+    .meta { margin: 0 0 26px; color: #777d73; font-size: 13px; }
+    .excerpt { margin: 0 0 26px; padding: 14px 16px; border-left: 3px solid #9eaa99; color: #60675d; background: #f1f2ec; }
+    .content { white-space: pre-wrap; line-height: 1.95; overflow-wrap: anywhere; }
+    .message { color: #9c4e3e; }
+    @media (max-width: 760px) { .topbar { padding: 0 16px; } .top-actions a { display: none; } .page { width: calc(100% - 20px); margin-top: 10px; } article { padding: 26px 18px; } }
+  </style>
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">页</span><span>拾页</span></div>
+    <div class="top-actions">
+      <a href="/dashboard">返回文章管理</a>
+      <button type="button" id="close-page">关闭页面</button>
+    </div>
+  </header>
+  <main class="page">
+    <article>
+      <h1 id="title">正在加载文章…</h1>
+      <p class="meta" id="meta"></p>
+      <p class="excerpt" id="excerpt" hidden></p>
+      <div class="content" id="content"></div>
+      <p class="message" id="message"></p>
+    </article>
+  </main>
+  <script>
+    (() => {
+      const token = localStorage.getItem("blog_token");
+      if (!token) { window.location.replace("/"); return; }
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+      const postID = pathParts[0] === "posts" ? pathParts[1] : null;
+      async function load() {
+        try {
+          const response = await fetch("/blogs", { headers: { Authorization: `Bearer ${token}` } });
+          const posts = await response.json();
+          if (!response.ok) throw new Error(posts.error || "加载文章失败");
+          const post = Array.isArray(posts) ? posts.find(item => String(item.id) === String(postID)) : null;
+          if (!post) throw new Error("文章不存在或无权查看");
+          document.title = `${post.title} - 拾页`;
+          document.querySelector("#title").textContent = post.title;
+          document.querySelector("#meta").textContent = `更新于 ${new Date(post.updated_at).toLocaleString("zh-CN")} · ${post.status === "published" ? "已发布" : "草稿"} · ${post.visibility === "public" ? "公开" : "私有"}`;
+          if (post.excerpt) { document.querySelector("#excerpt").textContent = post.excerpt; document.querySelector("#excerpt").hidden = false; }
+          document.querySelector("#content").textContent = post.content;
+        } catch (error) { document.querySelector("#title").textContent = "无法查看文章"; document.querySelector("#message").textContent = error.message; }
+      }
+      document.querySelector("#close-page").addEventListener("click", () => window.location.href = "/dashboard");
+      load();
+    })();
+  </script>
+</body>
+</html>
